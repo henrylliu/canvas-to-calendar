@@ -1,0 +1,10 @@
+{
+    "manifest_version": 3,
+    "name": "Canvas to Calendar",
+    "version": "0.1.0",
+    "description": "Sync Canvas assignments with Google Calendar/Tasks",
+    "action": {
+      "default_popup": "popup.html"
+    },
+    "permissions": ["storage"]
+}
