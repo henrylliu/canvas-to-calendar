@@ -4,7 +4,20 @@
     "version": "0.1.0",
     "description": "Sync Canvas assignments with Google Calendar/Tasks",
     "action": {
-      "default_popup": "popup.html"
+      "default_popup": "popup.html",
+      "default_title": "Canvas to Calendar"
     },
-    "permissions": ["storage"]
-}
+    "permissions": [
+      "storage",
+      "scripting",
+      "activeTab",
+      "identity",
+      "alarms"
+    ],
+    "host_permissions": [
+      "https://ucsd.instructure.com/*"
+    ],
+    "background": {
+      "service_worker": "background.js"
+    }
+  }
