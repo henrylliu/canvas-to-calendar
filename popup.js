@@ -2,13 +2,7 @@ const tokenInput = document.getElementById("token-input")
 const domainInput = document.getElementById("canvas-domain")
 const saveButton = document.getElementById("save-button")
 const testButton = document.getElementById("test-button")
-
-// Mock data for testing (replace with real API later)
-const mockCourses = [
-    { id: 11, name: "CSE 11" },
-    { id: 12, name: "CSE 12" },
-    { id: 21, name: "CSE 21" }
-];
+const coursesList = document.getElementById("courses-list");
 
 // Get stored token and domain (if there is one)
 chrome.storage.local.get(["canvasToken", "canvasDomain"], (result) => {
@@ -32,11 +26,40 @@ saveButton.addEventListener("click", () => {
     });
 });
 
-if (testButton) {
-    testButton.addEventListener("click", () => {
-        console.log("Courses (mock):");
-        mockCourses.forEach(course => console.log(`- ${course.id}: ${course.name}`));
-        alert(`Fetched ${mockCourses.length} courses (mock)!`);
-    });
-}
+testButton.addEventListener("click", () => {
+  chrome.storage.local.get(["canvasDomain", "canvasToken"], ({ canvasDomain, canvasToken }) => {
+    if (!canvasDomain || !canvasToken) {
+      alert("Please save your Canvas domain and token first.");
+      return;
+    }
+    console.log("[popup] Sending FETCH_COURSES message to background...")
 
+    chrome.runtime.sendMessage(
+        { type: "FETCH_COURSES", domain: canvasDomain, token: canvasToken },
+        (response) => {
+          if (chrome.runtime.lastError) {
+            console.error("[popup] Runtime error:", chrome.runtime.lastError.message);
+            alert("Extension error: " + chrome.runtime.lastError.message);
+            return;
+          }
+          if (response.success) {
+            console.log("Courses fetched:", response.data);
+            alert(`Fetched ${response.data.length} courses! Check console for details.`);
+
+            if (coursesList) {
+              coursesList.innerHTML = "";
+              response.data.forEach(course => {
+                const li = document.createElement("li");
+                li.textContent = `${course.id}: ${course.name}`;
+                coursesList.appendChild(li);
+              });
+            }
+  
+          } else {
+            console.error("Failed to fetch courses:", response.error);
+            alert("Failed to fetch courses: " + response.error);
+          }
+        }
+      );
+    });
+  });
